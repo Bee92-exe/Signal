@@ -32,6 +32,21 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...but the template is the point of a template: keys without values.
+!.env.example
+
+# local sqlite database and its write-ahead log
+/dev.db
+/dev.db-journal
+/dev.db-wal
+/dev.db-shm
+
+# agent skill packs — the same Prisma docs, installed into every tool's own
+# directory. Regenerable from skills-lock.json; not part of the product.
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
 
 # vercel
 .vercel
@@ -39,3 +54,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma

@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
+/* ── Design tokens ─────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface-page: #F5F7FA;
+  --surface-card: #FFFFFF;
+  --text-primary: #172033;
+  --text-secondary: #64748B;
+  --border-subtle: #E2E8F0;
+
+  --status-new: #2563EB;
+  --status-review: #D97706;
+  --status-progress: #7C3AED;
+  --status-resolved: #059669;
+  --status-rejected: #64748B;
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --space-unit: 8px;
+
+  /* Default accent (overridden per theme) */
+  --accent: #2563EB;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* StreetSignal — civic: navy/slate + teal/leaf-green accent */
+[data-theme="civic"] {
+  --accent: #0D9488;          /* teal-600 */
+  --accent-fg: #FFFFFF;
+  --surface-page: #F0F4F8;
+  --surface-card: #FFFFFF;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* CyberSignal — security: midnight navy + cyan accent */
+[data-theme="security"] {
+  --accent: #0891B2;          /* cyan-600 */
+  --accent-fg: #FFFFFF;
+  --surface-page: #F1F5F9;
+  --surface-card: #FFFFFF;
 }
+
+/* ── Base ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
