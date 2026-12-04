@@ -85,7 +85,7 @@ export default function Nav({
   async function handleLogout() {
     await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => null);
     clearClientToken();
-    router.push("/");
+    router.replace("/");
     router.refresh();
   }
 

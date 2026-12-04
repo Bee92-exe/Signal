@@ -5,6 +5,28 @@ export const API_BASE_URL = (
 const TOKEN_COOKIE = "signal_token";
 const TOKEN_STORAGE = "signal_token";
 
+export function sanitizeRedirectPath(
+  raw: string | null | undefined,
+  fallback = "/"
+): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+    return fallback;
+  }
+  if (
+    trimmed === "/login" ||
+    trimmed.startsWith("/login?") ||
+    trimmed.startsWith("/login/") ||
+    trimmed === "/register" ||
+    trimmed.startsWith("/register?") ||
+    trimmed.startsWith("/register/")
+  ) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 export function setClientToken(token: string) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(TOKEN_STORAGE, token);
@@ -21,13 +43,19 @@ export function getClientToken(): string | null {
   const match = document.cookie
     .split("; ")
     .find((row) => row.startsWith(`${TOKEN_COOKIE}=`));
-  return match ? decodeURIComponent(match.split("=")[1] ?? "") : null;
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match.split("=").slice(1).join("="));
+  } catch {
+    return null;
+  }
 }
 
 export function clearClientToken() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_STORAGE);
-  document.cookie = `${TOKEN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${TOKEN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
 }
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {

@@ -17,16 +17,23 @@ function hasValidShape(token: string): boolean {
 }
 
 export function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, search } = req.nextUrl;
   const needsAuth = PROTECTED.some((p) => pathname.startsWith(p));
   if (!needsAuth) return NextResponse.next();
 
   const raw = req.cookies.get("signal_token")?.value;
-  const token = raw ? decodeURIComponent(raw) : "";
+  let token = "";
+  if (raw) {
+    try {
+      token = decodeURIComponent(raw);
+    } catch {
+      token = "";
+    }
+  }
   if (!token || !hasValidShape(token)) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("redirect", pathname);
+    url.searchParams.set("redirect", `${pathname}${search}`);
     return NextResponse.redirect(url);
   }
 
