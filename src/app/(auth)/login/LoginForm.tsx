@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { apiFetch, sanitizeRedirectPath, setClientToken } from "@/lib/api";
+import PasswordInput from "@/components/ui/PasswordInput";
 
 export default function LoginForm() {
   const params = useSearchParams();
@@ -87,16 +88,14 @@ export default function LoginForm() {
             <label htmlFor="password" className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
               Password
             </label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="glass-input w-full px-3.5 py-2.5 rounded-[10px] text-sm"
             />
           </div>
           <button

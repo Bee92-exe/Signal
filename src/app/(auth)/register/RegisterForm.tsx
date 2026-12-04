@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { apiFetch, sanitizeRedirectPath, setClientToken } from "@/lib/api";
+import PasswordInput from "@/components/ui/PasswordInput";
 
 export default function RegisterForm() {
   const params = useSearchParams();
@@ -101,15 +102,13 @@ export default function RegisterForm() {
             <label htmlFor="password" className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
               Password <span className="font-normal text-[#94A3B8]">(min. 8 characters)</span>
             </label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="new-password"
               required
               minLength={8}
               placeholder="••••••••"
-              className="glass-input w-full px-3.5 py-2.5 rounded-[10px] text-sm"
             />
           </div>
           <button
