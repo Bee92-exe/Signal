@@ -11,20 +11,25 @@ export function sanitizeRedirectPath(
 ): string {
   if (!raw) return fallback;
   const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+  if (!trimmed.startsWith("/")) return fallback;
+  try {
+    // Parse against a trusted dummy origin so backslash and
+    // protocol-relative tricks are normalized before validation.
+    const url = new URL(trimmed, "http://localhost");
+    if (url.origin !== "http://localhost") return fallback;
+    const pathname = url.pathname;
+    if (
+      pathname === "/login" ||
+      pathname.startsWith("/login/") ||
+      pathname === "/register" ||
+      pathname.startsWith("/register/")
+    ) {
+      return fallback;
+    }
+    return `${pathname}${url.search}${url.hash}`;
+  } catch {
     return fallback;
   }
-  if (
-    trimmed === "/login" ||
-    trimmed.startsWith("/login?") ||
-    trimmed.startsWith("/login/") ||
-    trimmed === "/register" ||
-    trimmed.startsWith("/register?") ||
-    trimmed.startsWith("/register/")
-  ) {
-    return fallback;
-  }
-  return trimmed;
 }
 
 export function setClientToken(token: string) {

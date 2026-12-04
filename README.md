@@ -11,7 +11,7 @@
 
 Organizations and communities frequently manage physical public-space hazards and digital security incidents in disconnected tools. This fragmentation duplicates workflow logic, fragments user notifications, and creates inconsistent triage experiences.
 
-Signal solves this by separating **shared incident-management infrastructure** (authentication, role-based access control, lifecycle state machine, audit timelines, notifications, and analytics) from **domain-specific configuration** (`src/domains/street.ts` and `src/domains/cyber.ts`). Extending Signal to a new domain requires adding a `DomainConfig` definition rather than rebuilding core workflow code.
+Signal solves this by separating **shared incident-management infrastructure** (authentication, role-based access control, lifecycle state machine, audit timelines, notifications, and analytics) from **domain-specific configuration** (`src/domains/street.ts` and `src/domains/cyber.ts`). Extending Signal to a new domain requires adding a `DomainConfig` definition, plus the matching frontend type and backend validation changes, rather than rebuilding core workflow code.
 
 ---
 
@@ -106,7 +106,7 @@ Signal/
 ## Installation & Setup
 
 ### Prerequisites
-- Node.js 20+ and npm
+- Node.js 20.19+, 22.12+, or 24+, and npm
 - A running PostgreSQL instance
 
 ### 1. Clone the repository
