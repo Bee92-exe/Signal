@@ -1,63 +1,80 @@
 import Link from "next/link";
+import { ArrowRight, MapPin, Shield } from "lucide-react";
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: "var(--surface-page)" }}>
+    <main className="min-h-screen signal-backdrop flex flex-col items-center justify-center px-6 py-16">
       <div className="max-w-2xl w-full text-center mb-12">
-        <h1 className="text-4xl font-bold text-[var(--text-primary)] mb-3">Signal</h1>
-        <p className="text-lg text-[var(--text-secondary)]">
-          Unified incident reporting for safer communities — online and offline.
+        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-4">
+          Incident command,{" "}
+          <span className="bg-gradient-to-r from-[#00D4B4] via-[#22D3EE] to-[#818CF8] bg-clip-text text-transparent">
+            online &amp; on the street.
+          </span>
+        </h1>
+        <p className="text-base text-[#94A3B8] max-w-lg mx-auto leading-relaxed">
+          Report public hazards or digital security incidents from one unified workspace.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-2xl">
-        {/* StreetSignal */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
         <Link
           href="/street"
           data-theme="civic"
-          className="group flex flex-col gap-3 p-8 rounded-[var(--radius-card)] bg-white border border-[var(--border-subtle)] shadow-sm hover:shadow-md hover:border-[var(--accent)] transition-all"
+          className="glass-panel-interactive group rounded-[22px] p-7 flex flex-col justify-between gap-6"
         >
-          <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-2xl">
-            🚧
+          <div>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#34F5D7] to-[#00A896] text-[#071A17] flex items-center justify-center shadow-[0_0_24px_rgba(0,212,180,0.42)] border border-white/30 mb-5">
+              <MapPin className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-bold text-white group-hover:text-[#00D4B4] transition-colors">
+              StreetSignal
+            </h2>
+            <p className="mt-2 text-sm text-[#94A3B8] leading-relaxed">
+              Report road damage, flooding, streetlight faults, and public-space hazards with tactical mapping.
+            </p>
           </div>
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] group-hover:text-teal-700 transition-colors">
-            StreetSignal
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-            Report road damage, flooding, streetlight faults, obstructions, and other public-space hazards.
-          </p>
-          <span className="mt-auto text-sm font-medium text-teal-600">
-            Report a hazard →
+
+          <span className="text-sm font-semibold text-[#00D4B4] inline-flex items-center gap-1.5 pt-4 border-t border-white/10">
+            Open StreetSignal
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>
 
-        {/* CyberSignal */}
         <Link
           href="/cyber"
           data-theme="security"
-          className="group flex flex-col gap-3 p-8 rounded-[var(--radius-card)] bg-white border border-[var(--border-subtle)] shadow-sm hover:shadow-md hover:border-[var(--accent)] transition-all"
+          className="glass-panel-interactive group rounded-[22px] p-7 flex flex-col justify-between gap-6"
         >
-          <div className="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center text-2xl">
-            🔒
+          <div>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6366F1] via-[#2563EB] to-[#22D3EE] text-white flex items-center justify-center shadow-[0_0_24px_rgba(34,211,238,0.38)] border border-white/30 mb-5">
+              <Shield className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-bold text-white group-hover:text-[#22D3EE] transition-colors">
+              CyberSignal
+            </h2>
+            <p className="mt-2 text-sm text-[#94A3B8] leading-relaxed">
+              Log phishing, suspicious links, and account threats with safe evidence handling and security triage.
+            </p>
           </div>
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] group-hover:text-cyan-700 transition-colors">
-            CyberSignal
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-            Report phishing, suspicious links, impersonation, account compromise, and other digital threats.
-          </p>
-          <span className="mt-auto text-sm font-medium text-cyan-600">
-            Report an incident →
+
+          <span className="text-sm font-semibold text-[#22D3EE] inline-flex items-center gap-1.5 pt-4 border-t border-white/10">
+            Open CyberSignal
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>
       </div>
 
-      <p className="mt-12 text-xs text-[var(--text-secondary)]">
-        Already have an account?{" "}
-        <Link href="/login" className="underline hover:text-[var(--text-primary)]">
+      <div className="mt-10 flex items-center gap-5 text-xs text-[#94A3B8]">
+        <Link
+          href="/login"
+          className="glass-panel px-5 py-2.5 rounded-full text-white font-semibold hover:border-white/25 transition-colors"
+        >
           Sign in
         </Link>
-      </p>
+        <Link href="/register" className="hover:text-white transition-colors">
+          Create account
+        </Link>
+      </div>
     </main>
   );
 }

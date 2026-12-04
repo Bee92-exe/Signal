@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("reporter") // reporter|reviewer|responder|admin
+  createdAt    DateTime @default(now())
+
+  reported      Incident[]     @relation("Reporter")
+  assigned      Incident[]     @relation("Assignee")
+  notifications Notification[]
+}
+
+model Incident {
+  id              String    @id @default(cuid())
+  referenceCode   String    @unique // SS-1001 / CS-1001
+  domain          String    // street|cyber
+  reporterId      String
+  reporter        User      @relation("Reporter", fields: [reporterId], references: [id])
+  title           String
+  description     String
+  category        String
+  severity        String    // low|medium|high
+  status          String    @default("NEW")
+  locationText    String?
+  latitude        Float?
+  longitude       Float?
+  sourcePlatform  String?
+  senderOrSite    String?   // cyber: stored/rendered as escaped text only
+  observedAt      DateTime?
+  userActionTaken Boolean   @default(false)
+  isDemo          Boolean   @default(false)
+  assignedToId    String?
+  assignedTo      User?     @relation("Assignee", fields: [assignedToId], references: [id])
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  resolvedAt      DateTime?
+
+  attachments   IncidentAttachment[]
+  updates       IncidentUpdate[]
+  events        IncidentEvent[]
+  notifications Notification[]
+
+  @@index([domain])
+  @@index([status])
+  @@index([severity])
+  @@index([createdAt])
+  @@index([reporterId])
+  @@index([assignedToId])
+}
+
+model IncidentAttachment {
+  id           String   @id @default(cuid())
+  incidentId   String
+  incident     Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  storageKey   String
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  uploadedById String
+  createdAt    DateTime @default(now())
+}
+
+model IncidentUpdate {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  authorId   String
+  body       String
+  visibility String   // public|internal
+  createdAt  DateTime @default(now())
+}
+
+model IncidentEvent {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  actorId    String?
+  eventType  String   // submitted|status_changed|assigned|note_added|info_requested|info_added|severity_changed
+  oldValue   String?
+  newValue   String?
+  note       String?
+  isPublic   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  incidentId String?
+  incident   Incident? @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  title      String
+  body       String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model Counter {
+  domain String @id
+  value  Int
+}

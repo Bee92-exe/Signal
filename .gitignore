@@ -1,7 +1,6 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 /node_modules
+/backend/node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -10,49 +9,42 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# Build outputs
 /.next/
 /out/
-
-# production
 /build
+/backend/dist/
+/coverage
 
-# misc
+# Misc
 .DS_Store
 *.pem
 
-# debug
+# Debug logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Environment files
 .env*
-# ...but the template is the point of a template: keys without values.
+/backend/.env*
 !.env.example
+!/backend/.env.example
 
-# local sqlite database and its write-ahead log
-/dev.db
-/dev.db-journal
-/dev.db-wal
-/dev.db-shm
+# Local sqlite leftovers
+/dev.db*
 
-# agent skill packs — the same Prisma docs, installed into every tool's own
-# directory. Regenerable from skills-lock.json; not part of the product.
+# Agent skill packs
 .agents/
 .claude/
 .windsurf/
 skills-lock.json
 
-# vercel
+# Vercel / Netlify
 .vercel
+.netlify
 
-# typescript
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
-
-/src/generated/prisma

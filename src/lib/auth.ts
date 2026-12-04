@@ -1,24 +1,47 @@
-/**
- * Server-only auth helpers. Never import this in middleware or Edge code.
- * Use session.ts (JWT only) in middleware.
- */
 import { cookies } from "next/headers";
-import { verifySession } from "./session";
-import { db } from "./db";
 
-const COOKIE_NAME = "signal_session";
-
-export async function getSessionUser() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
-  if (!token) return null;
-  const session = await verifySession(token);
-  if (!session) return null;
-  return db.user.findUnique({ where: { id: session.userId } });
+export interface SessionUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
 }
 
-export async function requireSessionUser() {
-  const user = await getSessionUser();
-  if (!user) return null;
-  return user;
+const BACKEND_URL = (
+  process.env.BACKEND_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  "http://localhost:4000"
+).replace(/\/+$/, "");
+
+export function isStaff(role: string): boolean {
+  return ["reviewer", "responder", "admin"].includes(role);
+}
+
+export async function getAuthToken(): Promise<string | null> {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get("signal_token")?.value;
+  return raw ? decodeURIComponent(raw) : null;
+}
+
+export async function serverApiFetch<T>(path: string): Promise<T | null> {
+  const token = await getAuthToken();
+  if (!token) return null;
+
+  try {
+    const res = await fetch(`${BACKEND_URL}${path}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function getSessionUser(): Promise<SessionUser | null> {
+  const data = await serverApiFetch<{ user: SessionUser }>("/api/auth/me");
+  return data?.user ?? null;
 }

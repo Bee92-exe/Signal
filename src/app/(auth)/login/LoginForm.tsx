@@ -3,11 +3,15 @@
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ShieldCheck } from "lucide-react";
+import { apiFetch, setClientToken } from "@/lib/api";
 
 export default function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const redirect = params.get("redirect") ?? "/";
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -15,40 +19,53 @@ export default function LoginForm() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const fd = new FormData(e.currentTarget);
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await apiFetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
+        body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error?.message ?? "Login failed.");
         return;
       }
+      if (data.token) {
+        setClientToken(data.token);
+      }
       router.push(redirect);
       router.refresh();
+    } catch {
+      setError("Could not reach the Signal backend server.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="w-full max-w-sm">
-      <div className="bg-[var(--surface-card)] rounded-[var(--radius-card)] border border-[var(--border-subtle)] shadow-sm p-8">
-        <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-1">Sign in</h1>
-        <p className="text-sm text-[var(--text-secondary)] mb-6">Welcome back to Signal.</p>
+    <div className="w-full max-w-md">
+      <div className="glass-panel rounded-[22px] p-8">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00D4B4] to-[#22D3EE] text-[#071A17] flex items-center justify-center shadow-[0_0_20px_rgba(0,212,180,0.4)]">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-white">Sign in to Signal</h1>
+            <p className="text-xs text-[#94A3B8]">Access StreetSignal &amp; CyberSignal</p>
+          </div>
+        </div>
 
         {error && (
-          <p role="alert" className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-[var(--radius-control)] px-3 py-2">
+          <p
+            role="alert"
+            className="mb-4 text-xs text-[#FB7185] bg-[#FB7185]/12 border border-[#FB7185]/30 rounded-[10px] px-3 py-2.5"
+          >
             {error}
           </p>
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
+            <label htmlFor="email" className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
               Email
             </label>
             <input
@@ -57,11 +74,14 @@ export default function LoginForm() {
               type="email"
               autoComplete="email"
               required
-              className="w-full px-3 py-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] bg-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@domain.com"
+              className="glass-input w-full px-3.5 py-2.5 rounded-[10px] text-sm"
             />
           </div>
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
+            <label htmlFor="password" className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
               Password
             </label>
             <input
@@ -70,27 +90,29 @@ export default function LoginForm() {
               type="password"
               autoComplete="current-password"
               required
-              className="w-full px-3 py-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] bg-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="glass-input w-full px-3.5 py-2.5 rounded-[10px] text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-[var(--radius-control)] bg-[var(--accent)] text-white text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+            className="btn-glossy-civic w-full py-2.5 rounded-[10px] text-sm disabled:opacity-50"
           >
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
-        <p className="mt-5 text-sm text-[var(--text-secondary)] text-center">
-          No account?{" "}
-          <Link href="/register" className="text-[var(--accent)] font-medium hover:underline">
-            Create one
+        <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs text-[#94A3B8]">
+          <Link href="/register" className="text-[#00D4B4] font-medium hover:underline">
+            Create account
           </Link>
-        </p>
-        <p className="mt-2 text-sm text-[var(--text-secondary)] text-center">
-          <Link href="/" className="hover:underline">← Back to Signal</Link>
-        </p>
+          <Link href="/" className="hover:text-white transition-colors">
+            ← Back to Signal
+          </Link>
+        </div>
       </div>
     </div>
   );

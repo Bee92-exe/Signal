@@ -1,38 +1,34 @@
-import { getSessionUser } from "@/lib/auth";
-import Link from "next/link";
+import { getSessionUser, serverApiFetch } from "@/lib/auth";
+import StreetOverviewClient from "@/components/signal/StreetOverviewClient";
+import type { MapIncidentPoint } from "@/components/ui/TacticalMap";
 
-export default async function StreetOverview() {
+export default async function StreetOverviewPage() {
   const user = await getSessionUser();
+  const [incRes, analytics] = await Promise.all([
+    serverApiFetch<{ incidents: MapIncidentPoint[] }>("/api/incidents?domain=street&scope=public"),
+    serverApiFetch<{
+      total: number;
+      byStatus: Record<string, number>;
+      bySeverity: Record<string, number>;
+      byCategory: Record<string, number>;
+      resolvedCount: number;
+    }>("/api/analytics/summary?domain=street"),
+  ]);
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">
-          Welcome back, {user?.name?.split(" ")[0]}
-        </h1>
-        <p className="mt-1 text-[var(--text-secondary)]">
-          StreetSignal — road and public-space hazard reporting.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-4">
-        <Link
-          href="/street/report"
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-control)] bg-[var(--accent)] text-white font-semibold text-sm hover:opacity-90 transition-opacity"
-        >
-          🚧 Report a Hazard
-        </Link>
-        <Link
-          href="/street/my-reports"
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-control)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold text-sm hover:bg-[var(--surface-page)] transition-colors"
-        >
-          My Reports
-        </Link>
-      </div>
-
-      <p className="mt-10 text-sm text-[var(--text-secondary)]">
-        More dashboard content coming in Phase 2.
-      </p>
-    </div>
+    <StreetOverviewClient
+      userName={user?.name ?? "User"}
+      role={user?.role ?? "reporter"}
+      incidents={incRes?.incidents ?? []}
+      analytics={
+        analytics ?? {
+          total: 0,
+          byStatus: {},
+          bySeverity: { low: 0, medium: 0, high: 0 },
+          byCategory: {},
+          resolvedCount: 0,
+        }
+      }
+    />
   );
 }

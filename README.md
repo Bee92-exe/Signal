@@ -1,32 +1,55 @@
-# Signal
+# Signal — Dual Incident Command Platform
 
-Signal unifies civic hazard and cybersecurity incident reporting through one smart platform, making communities safer both offline and online.
+**Signal** powers two domain-specific incident reporting applications from one shared architecture:
+- **StreetSignal** (`/street`) — civic road and public-space hazard reporting with tactical mapping.
+- **CyberSignal** (`/cyber`) — digital threat and phishing reporting with safe evidence handling.
 
-Two front doors, one shared engine: **StreetSignal** for civic hazards and **CyberSignal** for cybersecurity incidents.
+## Split Deployment Architecture
 
-## Stack
+- **Frontend (`/`):** Next.js 16 (App Router) + Tailwind CSS v4 — deployable on **Vercel** or **Netlify**.
+- **Backend (`/backend`):** Standalone Express + TypeScript + Prisma 7 API server — deployable on **Railway**.
+- **Database:** **PostgreSQL** on **Railway**.
 
-Next.js 16 (app router, TypeScript, Tailwind) · Prisma 7 on libsql/SQLite · zod · bcryptjs · jose
+---
 
-## Run it
+## Local Development
 
+### 1. Backend (`/backend`)
 ```bash
+cd backend
+cp .env.example .env
+# Set DATABASE_URL, SESSION_SECRET, FRONTEND_ORIGINS, ADMIN_EMAIL, ADMIN_PASSWORD
 npm install
-cp .env.example .env        # then set SESSION_SECRET
-npm run db:migrate          # creates dev.db from prisma/schema.prisma
-npm run db:seed             # demo accounts and demo incidents
-npm run dev                 # http://localhost:3000
+npm run db:generate
+npm run db:push
+npm run db:seed
+npm run dev
 ```
 
-## Demo accounts
+### 2. Frontend (`/`)
+```bash
+cp .env.example .env
+# Set NEXT_PUBLIC_API_URL and BACKEND_URL (http://localhost:4000 locally)
+npm install
+npm run dev
+```
 
-Password for all four is `demo1234`.
+---
 
-| Account | Role |
-|---|---|
-| `reporter@example.test` | reports incidents |
-| `reviewer@example.test` | triages |
-| `responder@example.test` | handles assigned work |
-| `admin@example.test` | full access |
+## Production Deployment
 
-Demo incidents are seeded with `isDemo=true` and are labelled as such in the UI.
+### Railway (PostgreSQL + Backend API)
+1. Provision a **PostgreSQL** database service in your Railway project.
+2. Create a service from this GitHub repo with **Root Directory** set to `backend` (Railway reads `backend/railway.json`).
+3. Set environment variables on the Railway backend service:
+   - `DATABASE_URL` → linked to Railway PostgreSQL
+   - `SESSION_SECRET` → long random secret string
+   - `FRONTEND_ORIGINS` → your Vercel/Netlify URL (e.g. `https://your-app.vercel.app`)
+   - `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` → for initial admin bootstrap via `npm run db:seed`
+
+### Vercel / Netlify (Frontend)
+1. Import the repository root (`/`) into **Vercel** (or Netlify).
+2. Set environment variables:
+   - `NEXT_PUBLIC_API_URL` → your Railway backend public URL (`https://...up.railway.app`)
+   - `BACKEND_URL` → same Railway backend public URL
+3. Deploy.
