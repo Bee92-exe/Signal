@@ -20,7 +20,12 @@ export function isStaff(role: string): boolean {
 export async function getAuthToken(): Promise<string | null> {
   const cookieStore = await cookies();
   const raw = cookieStore.get("signal_token")?.value;
-  return raw ? decodeURIComponent(raw) : null;
+  if (!raw) return null;
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
 }
 
 export async function serverApiFetch<T>(path: string): Promise<T | null> {

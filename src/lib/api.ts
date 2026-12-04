@@ -5,6 +5,38 @@ export const API_BASE_URL = (
 const TOKEN_COOKIE = "signal_token";
 const TOKEN_STORAGE = "signal_token";
 
+export function sanitizeRedirectPath(
+  raw: string | null | undefined,
+  fallback = "/"
+): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/")) return fallback;
+  try {
+    // Parse against a trusted dummy origin so backslash and
+    // protocol-relative tricks are normalized before validation.
+    const url = new URL(trimmed, "http://localhost");
+    if (url.origin !== "http://localhost") return fallback;
+    const pathname = url.pathname;
+    // A parsed pathname can still start with "//" (e.g. input
+    // "//localhost//attacker.example" parses to host localhost with
+    // pathname "//attacker.example"). Returning it would make
+    // location.assign treat it as a network-path redirect.
+    if (pathname.startsWith("//")) return fallback;
+    if (
+      pathname === "/login" ||
+      pathname.startsWith("/login/") ||
+      pathname === "/register" ||
+      pathname.startsWith("/register/")
+    ) {
+      return fallback;
+    }
+    return `${pathname}${url.search}${url.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export function setClientToken(token: string) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(TOKEN_STORAGE, token);
@@ -21,13 +53,19 @@ export function getClientToken(): string | null {
   const match = document.cookie
     .split("; ")
     .find((row) => row.startsWith(`${TOKEN_COOKIE}=`));
-  return match ? decodeURIComponent(match.split("=")[1] ?? "") : null;
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match.split("=").slice(1).join("="));
+  } catch {
+    return null;
+  }
 }
 
 export function clearClientToken() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_STORAGE);
-  document.cookie = `${TOKEN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${TOKEN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
 }
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {

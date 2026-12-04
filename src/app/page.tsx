@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, MapPin, Shield } from "lucide-react";
+import { getSessionUser } from "@/lib/auth";
+import HomeSessionBar from "@/components/shell/HomeSessionBar";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const user = await getSessionUser();
+
   return (
     <main className="min-h-screen signal-backdrop flex flex-col items-center justify-center px-6 py-16">
       <div className="max-w-2xl w-full text-center mb-12">
@@ -19,6 +25,7 @@ export default function Home() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
         <Link
           href="/street"
+          prefetch={Boolean(user)}
           data-theme="civic"
           className="glass-panel-interactive group rounded-[22px] p-7 flex flex-col justify-between gap-6"
         >
@@ -42,6 +49,7 @@ export default function Home() {
 
         <Link
           href="/cyber"
+          prefetch={Boolean(user)}
           data-theme="security"
           className="glass-panel-interactive group rounded-[22px] p-7 flex flex-col justify-between gap-6"
         >
@@ -64,17 +72,21 @@ export default function Home() {
         </Link>
       </div>
 
-      <div className="mt-10 flex items-center gap-5 text-xs text-[#94A3B8]">
-        <Link
-          href="/login"
-          className="glass-panel px-5 py-2.5 rounded-full text-white font-semibold hover:border-white/25 transition-colors"
-        >
-          Sign in
-        </Link>
-        <Link href="/register" className="hover:text-white transition-colors">
-          Create account
-        </Link>
-      </div>
+      {user ? (
+        <HomeSessionBar userName={user.name} role={user.role} />
+      ) : (
+        <div className="mt-10 flex items-center gap-5 text-xs text-[#94A3B8]">
+          <Link
+            href="/login"
+            className="glass-panel px-5 py-2.5 rounded-full text-white font-semibold hover:border-white/25 transition-colors"
+          >
+            Sign in
+          </Link>
+          <Link href="/register" className="hover:text-white transition-colors">
+            Create account
+          </Link>
+        </div>
+      )}
     </main>
   );
 }

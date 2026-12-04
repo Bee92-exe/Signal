@@ -2,14 +2,17 @@
 
 import { useState, FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { apiFetch, setClientToken } from "@/lib/api";
+import { apiFetch, sanitizeRedirectPath, setClientToken } from "@/lib/api";
+import PasswordInput from "@/components/ui/PasswordInput";
 
 export default function LoginForm() {
-  const router = useRouter();
   const params = useSearchParams();
-  const redirect = params.get("redirect") ?? "/";
+  const rawRedirect = params.get("redirect");
+  const redirect = sanitizeRedirectPath(rawRedirect, "/");
+  const registerHref =
+    redirect !== "/" ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -29,11 +32,12 @@ export default function LoginForm() {
         setError(data.error?.message ?? "Login failed.");
         return;
       }
-      if (data.token) {
-        setClientToken(data.token);
+      if (!data.token) {
+        setError("Authentication token missing from server response.");
+        return;
       }
-      router.push(redirect);
-      router.refresh();
+      setClientToken(data.token);
+      window.location.assign(redirect);
     } catch {
       setError("Could not reach the Signal backend server.");
     } finally {
@@ -84,16 +88,14 @@ export default function LoginForm() {
             <label htmlFor="password" className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
               Password
             </label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="glass-input w-full px-3.5 py-2.5 rounded-[10px] text-sm"
             />
           </div>
           <button
@@ -106,7 +108,7 @@ export default function LoginForm() {
         </form>
 
         <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs text-[#94A3B8]">
-          <Link href="/register" className="text-[#00D4B4] font-medium hover:underline">
+          <Link href={registerHref} className="text-[#00D4B4] font-medium hover:underline">
             Create account
           </Link>
           <Link href="/" className="hover:text-white transition-colors">
