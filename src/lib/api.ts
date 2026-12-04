@@ -18,6 +18,11 @@ export function sanitizeRedirectPath(
     const url = new URL(trimmed, "http://localhost");
     if (url.origin !== "http://localhost") return fallback;
     const pathname = url.pathname;
+    // A parsed pathname can still start with "//" (e.g. input
+    // "//localhost//attacker.example" parses to host localhost with
+    // pathname "//attacker.example"). Returning it would make
+    // location.assign treat it as a network-path redirect.
+    if (pathname.startsWith("//")) return fallback;
     if (
       pathname === "/login" ||
       pathname.startsWith("/login/") ||
